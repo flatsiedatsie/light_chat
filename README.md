@@ -6,9 +6,10 @@ flash through its zoomed-in camera to receive.
 
 Plain HTML, CSS and JavaScript. No build step, no server code.
 
-## DEMO:
+### DEMO:
 https://flatsiedatsie.github.io/light_chat/
 
+.
 
 Screenshot:
 
