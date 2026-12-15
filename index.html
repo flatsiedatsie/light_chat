@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#121214">
+  <title>Light Chat</title>
+  <link rel="stylesheet" href="style.css?v=20261215.2270">
+</head>
+<body>
+
+<!-- ============ Landing page ============ -->
+<main id="landing" class="landing">
+  <div class="hero">
+    <div class="logo" aria-hidden="true"><span></span></div>
+    <h1>Light Chat</h1>
+    <p class="lede">An experiment in chatting across long distances using nothing but pulses of light.</p>
+  </div>
+
+  <div class="warning" role="note">
+    <span class="icon" aria-hidden="true">⚠️</span>
+    <span><b>Warning: flashing lights</b>This app makes the flash or the screen blink rapidly. Do not use it around people who are sensitive to flashing light patterns, such as people with photosensitive epilepsy.</span>
+  </div>
+
+  <div class="start">
+    <button id="startBtn" class="btn-primary">Start</button>
+    <p id="startError" class="error" hidden></p>
+  </div>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol>
+      <li>Two people open this page on two phones and stand where they can see each other, even far apart.</li>
+      <li>Each phone points its back camera at the other phone. The camera zooms all the way in.</li>
+      <li>When you send a message, your phone's flash blinks it out letter by letter, like a slow Morse code.</li>
+      <li>The other phone's camera watches your flash, turns the blinks back into text, and shows it in the chat.</li>
+    </ol>
+    <p class="note">Your flash and camera are on the same side of the phone, so pointing your camera at your friend also points your flash at them.</p>
+  </section>
+
+  <section class="card">
+    <h2>Permissions</h2>
+    <p>After you tap <b>Start</b>, your browser will ask for access to the <b>camera</b>. The camera is used to watch for light, and the <b>flash</b> (torch) is used to send, or the screen on phones without flash control. Nothing is recorded or uploaded: there is no server, everything happens on your phone.</p>
+  </section>
+
+  <section class="card">
+    <h2>Good to know</h2>
+    <ul>
+      <li><b>It's very slow.</b> About 2 seconds per letter by day and 3 seconds at night (it sends slower in the dark), so keep messages short.</li>
+      <li><b>iPhones send with the screen.</b> Browsers on iPhone (Safari, and Chrome too) don't let web pages switch the flash on. So on an iPhone the screen becomes the light: when you send, turn the phone around so the screen faces the other person, and a sound tells you when it's done. Receiving works normally. The same goes for any other phone whose browser can't control the flash.</li>
+      <li><b>Some phones won't work.</b> Chrome on Android usually can use the flash, but not every phone allows it.</li>
+      <li><b>Hold steady.</b> Rest the phones on something or use a tripod, and keep the screens awake.</li>
+      <li><b>Dark is better.</b> It works best at dusk or at night.</li>
+      <li>Letters that get lost on the way show up as <code>_</code>.</li>
+    </ul>
+  </section>
+
+  <p class="foot">An experiment. Only plain letters, numbers and punctuation (ASCII) can be sent.<span class="version-detail"><br>Version <span class="app-version">20261215.2270</span>: both phones should show the same version.</span></p>
+</main>
+
+<!-- ============ Chat ============ -->
+<section id="chat" class="chat" hidden>
+  <header class="topbar">
+    <div class="avatar" aria-hidden="true"><span></span></div>
+    <div class="who">
+      <div class="name">Light Chat</div>
+      <div id="status" class="status">Starting…</div>
+    </div>
+    <button id="wakeBtn" class="icon-btn wake-btn" type="button" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <circle class="wake-sun" cx="12" cy="11" r="2.6" fill="currentColor"/>
+        <path class="wake-rays" d="M12 6.6v1.2M12 14.2v1.2M7.6 11h1.2M15.2 11h1.2M8.9 7.9l.8.8M14.3 13.3l.8.8M8.9 14.1l.8-.8M14.3 8.7l.8-.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        <path class="wake-off" d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.8 7.8 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </header>
+
+  <div class="scope-bar">
+    <div id="viewfinder" class="viewfinder">
+      <video id="video" playsinline muted autoplay></video>
+      <div id="reticle" class="reticle"></div>
+    </div>
+    <div class="scope-side">
+      <canvas id="scope" class="scope"></canvas>
+      <div class="scope-row">
+        <span id="signal" class="signal">no signal detected</span>
+        <label class="zoom" id="zoomWrap" hidden>
+          <span>Zoom</span>
+          <input id="zoom" type="range" min="1" max="1" step="0.1" value="1">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="messages" class="messages" aria-live="polite"></div>
+
+  <div class="composer-wrap">
+    <div class="send-with">
+      <span>Send with</span>
+      <div class="seg" role="radiogroup" aria-label="Send with">
+        <button type="button" id="modeFlash" role="radio">Flash</button>
+        <button type="button" id="modeScreen" role="radio">Screen</button>
+      </div>
+      <span id="modeNote" class="mode-note"></span>
+    </div>
+    <div id="txViz" class="txviz" hidden></div>
+    <div id="hint" class="hint"></div>
+    <form id="composer" class="composer" autocomplete="off">
+      <textarea id="input" rows="1" maxlength="127" placeholder="Message" enterkeyhint="send"></textarea>
+      <button id="sendBtn" class="send-btn" type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ Speed test (receiving side) ============ -->
+<div id="stOverlay" class="st-overlay" hidden>
+  <div class="st-card">
+    <h2 id="stTitle">The other phone started a speed test</h2>
+    <p id="stSub" class="st-sub">Keep your camera on the other phone's light.</p>
+    <div id="stLetters" class="st-letters"></div>
+    <p id="stLegend" class="st-legend"></p>
+    <p id="stRate" class="st-rate"></p>
+    <div class="st-actions">
+      <button id="stBack" type="button" class="btn-primary" hidden>Test the other direction</button>
+      <button id="stClose" type="button" class="btn-secondary">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Screen-as-light overlay (experimental) ============ -->
+<div id="flash" class="flash" hidden>
+  <div id="flashBig" class="flash-big"></div>
+  <div class="flash-info">
+    <div id="flashViz" class="txviz dark" hidden></div>
+    <div><span id="flashText"></span></div>
+    <button id="flashStop" class="stop-btn" type="button">Stop</button>
+  </div>
+</div>
+
+<!-- ============ Settings ============ -->
+<dialog id="settings" class="sheet">
+  <form method="dialog">
+    <div class="sheet-head">
+      <div>
+        <h2>Settings</h2>
+        <div class="sheet-version version-detail">Version <span class="app-version">20261215.2270</span></div>
+      </div>
+      <button value="close" class="close-x" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <label class="check">
+      <input id="keepAwake" type="checkbox">
+      <span>Keep screen awake <small id="keepAwakeNote">(stops the phone from dimming or locking while the chat is open; uses more battery)</small></span>
+    </label>
+
+    <label class="check">
+      <input id="sound" type="checkbox">
+      <span>Sounds <small>(a chime when sending is done or a speed test step completes, and the countdown ticks when sending with the screen)</small></span>
+    </label>
+
+    <label class="check">
+      <input id="vibrate" type="checkbox">
+      <span>Vibration <small id="vibrateNote">(a short buzz when a message comes in, and when sending is done)</small></span>
+    </label>
+
+    <label class="field">
+      <span>Sending speed</span>
+      <select id="speed">
+        <option value="auto">Automatic: faster by day, slower at night</option>
+        <option value="70">Very fast, 0.77s per letter (likely to lose letters)</option>
+        <option value="100">Fast, 1.1s per letter (may lose letters)</option>
+        <option value="150">Quick, 1.65s per letter</option>
+        <option value="200">Normal, 2.2s per letter</option>
+        <option value="300">Slow, 3.3s per letter</option>
+        <option value="500">Very slow, 5.5s per letter</option>
+      </select>
+      <small>How fast this phone sends. <span id="speedAutoNote"></span></small>
+    </label>
+
+    <label class="field">
+      <span>Receiving speed</span>
+      <select id="recvSpeed">
+        <option value="auto">Automatic: recognise the other phone's speed</option>
+        <option value="70">Very fast, 0.77s per letter (likely to lose letters)</option>
+        <option value="100">Fast, 1.1s per letter (may lose letters)</option>
+        <option value="150">Quick, 1.65s per letter</option>
+        <option value="200">Normal, 2.2s per letter</option>
+        <option value="300">Slow, 3.3s per letter</option>
+        <option value="500">Very slow, 5.5s per letter</option>
+      </select>
+      <small>The fastest speed with which your phone's camera can reliably detect light pulses. Automatic recognises whichever of these speeds the other phone uses, but faster than your camera can follow, letters get lost. For the best lock, the other phone should send at exactly this phone's fastest reliable speed: Optimize speed on the other phone finds it and sets it on both.</small>
+    </label>
+
+    <div class="field">
+      <span>Optimize speed</span>
+      <div class="btn-row">
+        <button id="speedTestBtn" type="button" class="btn-secondary">Optimize speed</button>
+      </div>
+      <div id="records" class="records" hidden></div>
+      <small>Optimize speed runs a speed test: it sends all the letters of the alphabet, getting faster with every letter from C on. The other phone replies with the fastest speed it can safely read, rounded down to one of the speeds above. Both phones then set their dropdowns: this phone's sending speed, the other phone's receiving speed. Run it on both phones to speed up both directions.</small>
+    </div>
+
+    <div class="group">
+      <h3>Camera</h3>
+      <label class="field">
+        <span>Camera to use</span>
+        <select id="camera"></select>
+      </label>
+
+      <label class="check">
+        <input id="fastCam" type="checkbox">
+        <span>Fast camera <small id="fastCamNote"></small></span>
+      </label>
+
+      <label class="field" id="shutterField" hidden>
+        <span>Shutter speed</span>
+        <select id="shutter">
+          <option value="1000">1/1000 s (darkest, for a very bright light)</option>
+          <option value="500">1/500 s</option>
+          <option value="250">1/250 s (default)</option>
+          <option value="125">1/125 s</option>
+          <option value="60">1/60 s (brightest, for a faint, distant light)</option>
+        </select>
+        <small>The picture will look dark: that's fine, the other phone's light stands out better.</small>
+      </label>
+
+      <label class="field" id="exposureField" hidden>
+        <span>Exposure <output id="exposureOut"></output></span>
+        <input id="exposure" type="range">
+        <small>Lower it if the other phone's flash looks washed out.</small>
+      </label>
+
+      <label class="check">
+        <input id="strict" type="checkbox">
+        <span>Tunnel vision: only detect light in the center of the camera view <small>(otherwise big brightness swings anywhere in the picture also count as a signal)</small></span>
+      </label>
+
+      <label class="field" id="targetField">
+        <span>Target size <output id="targetOut"></output></span>
+        <input id="target" type="range" min="0.05" max="0.6" step="0.01">
+        <small>The square in the middle of the camera view that is watched for light.</small>
+      </label>
+    </div>
+
+    <label class="check">
+      <input id="showDetails" type="checkbox">
+      <span>Show extra details <small>(frame rate, signal strength, blink count and blink lengths under the graph, and where in the picture the light was found)</small></span>
+    </label>
+
+    <label class="field" id="sensField">
+      <span>Sensitivity <output id="sensOut"></output></span>
+      <input id="sens" type="range" min="3" max="60" step="1">
+      <small>The light levels adapt by themselves; this is only the smallest brightness swing that counts as a signal at all, so camera noise isn't mistaken for blinks. Lower is more sensitive, but noisier.</small>
+    </label>
+
+
+    <div class="row">
+      <button id="testFlash" type="button" class="btn-secondary">Test flash</button>
+      <button value="close" class="btn-primary">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="optimizeTip" class="sheet tip">
+  <h2>Optimize the speed?</h2>
+  <p>You've sent a few messages at the standard speed. A speed test finds the fastest speed the other phone can read reliably, and then both phones use it. It takes about a minute and a half.</p>
+  <p class="note">Ask the other person to keep their camera on your light first.</p>
+  <div class="row">
+    <button id="tipLater" type="button" class="btn-secondary">Not now</button>
+    <button id="tipGo" type="button" class="btn-primary">Optimize speed</button>
+  </div>
+</dialog>
+
+<script src="lightcodec.js?v=20261215.2270"></script>
+<script src="app.js?v=20261215.2270"></script>
+<script>
+  // Keep a copy of the app for when there's no internet (needs HTTPS or localhost).
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js?v=20261215.2270').catch((e) => console.warn('Offline copy not available', e));
+    });
+  }
+</script>
+</body>
+</html>
