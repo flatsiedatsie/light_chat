@@ -7,6 +7,9 @@
   // ---------- settings ----------
   const DEFAULTS = { speed: 200, target: 0.22, sens: 12, speedMode: 'auto', useScreen: false, keepAwake: true, sound: true, vibrate: true, strict: false, showDetails: false, recvSpeed: 'auto', fastCam: true, shutter: 250, deviceId: '', zoom: null, exposure: null };
   const settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('lightchat.settings') || '{}'));
+  // Tunnel vision is for the moment (tapping the preview toggles it), so every
+  // visit starts with it off, whatever was saved before.
+  settings.strict = false;
   // Older versions kept agreed speeds separately; they are dropdown values now.
   if (settings.linkSend || settings.linkRecv || settings.speedMode === 'tested') {
     const down = (T) => C.SPEEDS.find((s) => s >= T) || 500;
@@ -685,6 +688,9 @@
   }
 
   /** Sender side: the reply to our speed test arrived. Confirm it and start using that speed. */
+  let lastOwnTestAt = 0; // when this phone's own speed test last got a result
+  /** Both directions done recently: don't offer yet another counter test. */
+  const otherDirectionDone = () => Date.now() - lastOwnTestAt < 6 * 60 * 1000;
   function takeSpeedTestReply(text) {
     const t = text.trim();
     if (!/^[A-Z]$/.test(t) || !speedTestWait) return false;
@@ -692,6 +698,7 @@
     speedTestWait = null;
     const T = agreedT(T0, t);
     m.meta.textContent = `${time()} · result: ${t}`;
+    lastOwnTestAt = Date.now();
     const isNew = noteRecord('send', T);
     settings.speedMode = 'manual';
     settings.speed = T;
@@ -713,7 +720,7 @@
   let stState = null;
   function stShow() {
     if (!stState) {
-      stState = { done: false };
+      stState = { done: false, m: addMessage('in', 'Speed test: A to Z, faster and faster', 'receiving…') };
       $('#stTitle').textContent = 'The other phone started a speed test';
       $('#stSub').textContent = 'Keep your camera on the other phone\'s light. The letters will come faster and faster.';
       $('#stBack').hidden = true;
@@ -765,6 +772,7 @@
     const T = agreedT(e.T, reply);
     st.pendingT = T;
     applyLinkSpeeds();
+    st.m.meta.textContent = `${time()} · read up to ${run ? C.SPEEDTEST_TEXT[run - 1] : 'nothing'} · replying "${reply}"`;
     // The sender is done at the end of the closing count; reply one second later.
     const end = e.expectedEnd != null ? e.expectedEnd : performance.now();
     const delay = Math.max(0, end + 1000 - performance.now());
@@ -776,7 +784,7 @@
       m: addMessage('out', reply, 'speed test reply'),
       onDone: (cancelled) => {
         if (stState !== st) return;
-        if (cancelled) { $('#stSub').textContent = 'Reply stopped.'; $('#stBack').hidden = false; return; }
+        if (cancelled) { $('#stSub').textContent = 'Reply stopped.'; st.m.meta.textContent = `${time()} · reply stopped`; $('#stBack').hidden = false; return; }
         st.awaitAck = reply;
         $('#stSub').textContent = `Replied with "${reply}". Waiting for the other phone to confirm…`;
         // Confirmation: a short pause, maybe a 5 s countdown, ~85 bits at the starting speed.
@@ -785,6 +793,7 @@
           if (receiver.receiving) { st.ackTimer = setTimeout(giveUp, 1000); return; }
           st.awaitAck = null;
           $('#stSub').textContent = `No confirmation arrived, so the speed wasn't agreed. Messages keep their usual speed.`;
+          st.m.meta.textContent = `${time()} · replied "${reply}" · no confirmation`;
           $('#stBack').hidden = false;
         };
         st.ackTimer = setTimeout(giveUp, 15000 + C.unitsFor(1) * e.T);
@@ -807,10 +816,12 @@
     applyLinkSpeeds();
     stShow();
     $('#stTitle').textContent = 'Speed agreed';
+    const both = otherDirectionDone();
     $('#stSub').textContent = `The other phone confirmed "${text.trim()}". From now on it sends to you at ${fmtRate(T)}.` +
-      (isNew ? ' New receiving record!' : '') + ' ' +
-      'Want to measure the other direction too?';
-    $('#stBack').hidden = false;
+      (isNew ? ' New receiving record!' : '') +
+      (both ? ' Both directions are now optimized.' : ' Want to measure the other direction too?');
+    $('#stBack').hidden = both;
+    stState.m.meta.textContent = `${time()} · speed agreed: ${fmtRate(T)}`;
     chime();
     return true;
   }
