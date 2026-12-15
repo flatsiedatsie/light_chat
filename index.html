@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#121214">
   <title>Light Chat</title>
-  <link rel="stylesheet" href="style.css?v=20261215.2300">
+  <link rel="stylesheet" href="style.css?v=20261215.2310">
 </head>
 <body>
 
@@ -55,7 +55,7 @@
     </ul>
   </section>
 
-  <p class="foot">An experiment. Only plain letters, numbers and punctuation (ASCII) can be sent.<span class="version-detail"><br>Version <span class="app-version">20261215.2300</span>: both phones should show the same version.</span></p>
+  <p class="foot">An experiment. Only plain letters, numbers and punctuation (ASCII) can be sent.<span class="version-detail"><br>Version <span class="app-version">20261215.2310</span>: both phones should show the same version.</span></p>
 </main>
 
 <!-- ============ Chat ============ -->
@@ -149,7 +149,7 @@
     <div class="sheet-head">
       <div>
         <h2>Settings</h2>
-        <div class="sheet-version version-detail">Version <span class="app-version">20261215.2300</span></div>
+        <div class="sheet-version version-detail">Version <span class="app-version">20261215.2310</span></div>
       </div>
       <button value="close" class="close-x" aria-label="Close settings">
         <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
@@ -279,13 +279,13 @@
   </div>
 </dialog>
 
-<script src="lightcodec.js?v=20261215.2300"></script>
-<script src="app.js?v=20261215.2300"></script>
+<script src="lightcodec.js?v=20261215.2310"></script>
+<script src="app.js?v=20261215.2310"></script>
 <script>
   // Keep a copy of the app for when there's no internet (needs HTTPS or localhost).
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=20261215.2300').catch((e) => console.warn('Offline copy not available', e));
+      navigator.serviceWorker.register('sw.js?v=20261215.2310').catch((e) => console.warn('Offline copy not available', e));
     });
   }
 </script>

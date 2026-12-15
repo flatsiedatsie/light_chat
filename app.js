@@ -276,8 +276,7 @@
     if (torchOK) {
       // Short blink so you can see the flash works.
       setLight(true); await sleep(250); setLight(false);
-      sys('Camera and flash ready. Point your camera at the other phone. ' +
-        'You can choose to send with the flash or the screen just above the message box.');
+      sys('Camera and flash ready. Point your camera at the other phone.');
     } else {
       sys('This browser can\'t control the camera flash (iPhones can\'t), so your screen will be the light: ' +
         'when you send, turn the phone around so the screen faces the other person. A sound plays when it\'s done sending. ' +
