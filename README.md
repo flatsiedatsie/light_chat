@@ -6,6 +6,10 @@ flash through its zoomed-in camera to receive.
 
 Plain HTML, CSS and JavaScript. No build step, no server code.
 
+
+![Screenshot](screenshot.png?raw=true)
+
+
 ## Files
 
 - `index.html`: landing page and chat screen
